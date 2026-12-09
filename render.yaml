@@ -1,0 +1,61 @@
+# Official Render Blueprint Specification for FLOWGUARD
+# Single unified Web Service (Spring Boot + embedded React SPA) + Render Postgres + Render Key Value (Redis/Valkey)
+# Free-tier notes:
+#   - Web Service Free: 512 MB RAM, sleeps after 15m inactivity
+#   - Postgres Free: 1 GB storage, expires 30 days after creation unless upgraded
+#   - Key Value Free: 25 MB RAM, ephemeral/non-persistent, single-instance internal network
+
+services:
+  - type: web
+    name: flowguard
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: flowguard-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: flowguard-redis
+          property: connectionString
+      - key: FLOWGUARD_REDIS_FAILURE_MODE
+        value: DEGRADED_LOCAL
+      - key: FLOWGUARD_REDIS_HEALTH_ENABLED
+        value: "false"
+      - key: FLOWGUARD_KAFKA_ENABLED
+        value: "false"
+      - key: FLOWGUARD_DEMO_ENABLED
+        value: "false"
+      - key: FLOWGUARD_PUBLIC_PROMETHEUS
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://*.onrender.com
+
+  - type: keyvalue
+    name: flowguard-redis
+    plan: free
+    region: oregon
+    ipAllowList: []
+
+databases:
+  - name: flowguard-db
+    plan: free
+    region: oregon
+    databaseName: flowguard
+    user: flowguard
+    postgresMajorVersion: "16"

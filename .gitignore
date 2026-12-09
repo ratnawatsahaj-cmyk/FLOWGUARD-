@@ -1,0 +1,17 @@
+node_modules/
+build/
+dist/
+coverage/
+backend/target/
+backend/data/
+data/
+.DS_Store
+*.log
+*.zip
+FLOWGUARD_CHATGPT_HANDOVER*/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml

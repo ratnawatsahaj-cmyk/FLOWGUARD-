@@ -1,0 +1,48 @@
+{
+  "title": "FLOWGUARD Control Plane & Rate Limiter",
+  "uid": "flowguard-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Allowed Rate-Limit Decisions",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 6 },
+      "targets": [
+        { "expr": "sum(flowguard_ratelimit_decisions_total{decision=\"allowed\"})", "refId": "A" }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Blocked Requests (HTTP 429)",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 6 },
+      "targets": [
+        { "expr": "sum(flowguard_ratelimit_decisions_total{decision=\"blocked\"})", "refId": "A" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Redis Limiter Errors",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 6 },
+      "targets": [
+        { "expr": "sum(flowguard_ratelimit_redis_errors_total)", "refId": "A" }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Gateway Request Latency (Avg ms)",
+      "gridPos": { "x": 0, "y": 6, "w": 18, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(flowguard_gateway_request_latency_seconds_sum[1m]) / clamp_min(rate(flowguard_gateway_request_latency_seconds_count[1m]), 1) * 1000",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

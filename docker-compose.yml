@@ -1,0 +1,193 @@
+# FLOWGUARD 8GB-RAM-Optimized Docker Compose Stack
+# Profiles:
+#   - CORE (default): docker compose up -d --build
+#       Runs postgres + redis + kafka + backend + frontend (~1.8 GB total limit)
+#   - FULL (monitoring): docker compose --profile full up -d --build
+#       Adds prometheus + grafana (~2.3 GB total limit)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: flowguard-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=50", "-c", "work_mem=4MB"]
+    environment:
+      POSTGRES_DB: flowguard
+      POSTGRES_USER: ${DB_USERNAME:-flowguard}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-flowguard_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-flowguard} -d flowguard"]
+      interval: 10s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+    networks:
+      - flowguard-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: flowguard-redis
+    restart: unless-stopped
+    mem_limit: 192m
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    networks:
+      - flowguard-net
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: flowguard-kafka
+    restart: unless-stopped
+    mem_limit: 640m
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx384m"
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      start_period: 35s
+      retries: 8
+    networks:
+      - flowguard-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: flowguard-backend
+    restart: unless-stopped
+    mem_limit: 640m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      JAVA_OPTS: "-Xms128m -Xmx384m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC"
+      DB_URL: jdbc:postgresql://postgres:5432/flowguard
+      DB_USERNAME: ${DB_USERNAME:-flowguard}
+      DB_PASSWORD: ${DB_PASSWORD:-flowguard_dev_password}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      FLOWGUARD_KAFKA_ENABLED: "true"
+      FLOWGUARD_REDIS_FAILURE_MODE: ${FLOWGUARD_REDIS_FAILURE_MODE:-DEGRADED_LOCAL}
+      JWT_SECRET: ${JWT_SECRET:-flowguard-dev-only-jwt-signing-key-change-in-production-256bit-minimum}
+      FLOWGUARD_DEMO_ENABLED: ${FLOWGUARD_DEMO_ENABLED:-true}
+      FLOWGUARD_DEMO_ADMIN_EMAIL: ${FLOWGUARD_DEMO_ADMIN_EMAIL:-alex.rivera@flowguard.io}
+      FLOWGUARD_DEMO_ADMIN_PASSWORD: ${FLOWGUARD_DEMO_ADMIN_PASSWORD:-FlowguardAdmin!2026}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:80,http://localhost}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 35s
+      retries: 6
+    networks:
+      - flowguard-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: flowguard-frontend
+    restart: unless-stopped
+    mem_limit: 96m
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks:
+      - flowguard-net
+
+  prometheus:
+    profiles: ["full"]
+    image: prom/prometheus:v2.54.1
+    container_name: flowguard-prometheus
+    restart: unless-stopped
+    mem_limit: 256m
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=2d"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - flowguard-net
+
+  grafana:
+    profiles: ["full"]
+    image: grafana/grafana:11.2.0
+    container_name: flowguard-grafana
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-flowguard_grafana_dev}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - flowguard-net
+
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  flowguard-net:
+    driver: bridge

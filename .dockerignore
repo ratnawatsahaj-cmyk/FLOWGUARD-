@@ -1,0 +1,14 @@
+node_modules
+dist
+backend/target
+backend/data
+data
+.git
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+FLOWGUARD_CHATGPT_HANDOVER*
+.idea
+.vscode

@@ -1,0 +1,33 @@
+# Single-Container Production Dockerfile for Render (Free Tier / Starter)
+# Stage 1 builds the React/Vite UI; Stage 2 embeds dist/ into Spring Boot's static resources;
+# Stage 3 runs the unified JAR on Render's dynamic $PORT inside <= 512 MB RAM.
+
+FROM node:22-alpine AS frontend-build
+WORKDIR /ui
+COPY package*.json ./
+RUN npm ci
+COPY index.html tsconfig.json vite.config.ts ./
+COPY src ./src
+RUN npm run build
+
+FROM maven:3.9.9-eclipse-temurin-21 AS backend-build
+WORKDIR /app
+COPY backend/pom.xml ./pom.xml
+RUN mvn dependency:go-offline -B
+COPY backend/src ./src
+COPY --from=frontend-build /ui/dist ./src/main/resources/static
+RUN mvn clean package -DskipTests -B
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+RUN addgroup -S flowguard && adduser -S flowguard -G flowguard
+COPY --from=backend-build /app/target/flowguard-backend-1.0.0.jar app.jar
+USER flowguard
+
+ENV SPRING_PROFILES_ACTIVE=production
+ENV PORT=8080
+ENV JAVA_OPTS="-Xms64m -Xmx280m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom"
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 CMD wget -qO- http://127.0.0.1:${PORT}/actuator/health || exit 1
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

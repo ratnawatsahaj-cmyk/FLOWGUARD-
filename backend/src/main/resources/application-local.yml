@@ -1,0 +1,25 @@
+# Local Zero-Infra Development Profile (when PostgreSQL/Redis/Kafka are not running locally).
+# Explicitly surfaces degraded Redis/Kafka fallback status in /api/v1/system/status and UI.
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/flowguard-local;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    listener:
+      auto-startup: false
+
+management:
+  health:
+    redis:
+      enabled: false
+
+flowguard:
+  kafka:
+    enabled: false
+  rate-limit:
+    redis-failure-mode: DEGRADED_LOCAL

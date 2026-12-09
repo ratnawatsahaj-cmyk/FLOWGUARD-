@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs — FLOWGUARD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="29252d43bd136c5c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1020',
+        'surface-sidebar': '#0D1424',
+        'surface-card': '#121B2D',
+        'surface-elevated': '#182338',
+        'surface-input': '#090E1B',
+        'on-surface': '#F1F5F9',
+        'on-surface-muted': '#94A3B8',
+        'on-surface-subtle': '#64748B',
+        'border': '#243149',
+        'border-strong': '#334155',
+        'primary': '#3B82F6',
+        'on-primary': '#001A42',
+        'primary-action': '#2563EB',
+        'on-primary-action': '#FFFFFF',
+        'primary-container': '#13294B',
+        'on-primary-container': '#93C5FD',
+        'secondary': '#8B5CF6',
+        'on-secondary': '#0A0F1F',
+        'secondary-container': '#261B47',
+        'on-secondary-container': '#C4B5FD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0D2B22',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1200',
+        'warning-container': '#2E210A',
+        'on-warning-container': '#FCD34D',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#32131B',
+        'on-danger-container': '#FCA5A5',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+  <aside id="app-sidebar" class="hidden lg:flex sticky top-0 left-0 z-50 min-h-screen w-[240px] bg-surface-sidebar border-r border-border flex-col justify-between shrink-0">
+    <div class="flex flex-col">
+      <div class="h-[56px] px-lg border-b border-border flex items-center">
+        <a href="../overview/OverviewDashboard.html" class="flex items-center gap-sm">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z" fill="#13294B" stroke="#3B82F6" stroke-width="1.75"></path><path d="M10 19.5C13 19.5 14 13.5 18 13.5C22 13.5 23 22.5 26 22.5" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"></path></svg>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight">FLOWGUARD</span>
+        </a>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-md flex flex-col gap-xs">
+        <a href="../overview/OverviewDashboard.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-body text-label-lg">Overview</span></a>
+        <a href="../api-traffic/ApiTraffic.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">monitoring</span><span class="font-body text-label-lg">API Traffic</span></a>
+        <a href="../rate-limiting/RateLimiting.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">shield</span><span class="font-body text-label-lg">Rate Limiting</span></a>
+        <a href="../microservices/Microservices.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">hub</span><span class="font-body text-label-lg">Microservices</span></a>
+        <a href="../ai-intelligence/AiIntelligence.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px] text-on-secondary-container">psychology</span><span class="font-body text-label-lg">AI Intelligence</span></a>
+        <a href="../gemini-assistant/GeminiAssistant.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px] text-on-secondary-container">auto_awesome</span><span class="font-body text-label-lg">Gemini Assistant</span></a>
+        <a href="../incidents/IncidentManagement.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">crisis_alert</span><span class="font-body text-label-lg">Incidents</span></a>
+        <a href="../analytics/Analytics.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">bar_chart</span><span class="font-body text-label-lg">Analytics</span></a>
+        <a href="../users-plans/UsersAndPlans.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">group</span><span class="font-body text-label-lg">Users &amp; Plans</span></a>
+        <a href="../api-keys/ApiKeys.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">vpn_key</span><span class="font-body text-label-lg">API Keys</span></a>
+        <a href="../audit-logs/AuditLogs.html" class="flex items-center gap-md px-md py-sm rounded-sm bg-primary-container text-on-primary-container border border-primary/30"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-body text-label-lg">Audit Logs</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-body text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-[56px] bg-surface-sidebar border-b border-border px-lg lg:px-2xl flex items-center justify-between sticky top-0 z-30">
+      <span class="font-body text-label-lg text-on-surface-muted">Immutable Security &amp; Governance Trail</span>
+      <span class="px-sm py-xs rounded-xs bg-warning-container text-on-warning-container font-mono text-mono-sm">Simulated Demo Telemetry</span>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-2xl max-w-[1440px] w-full mx-auto flex flex-col gap-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-on-surface">Audit Logs</h1>
+          <p class="font-body text-body-sm text-on-surface-muted">Track administrator actions, policy changes, API key lifecycle events, AI approvals, and incident resolutions.</p>
+        </div>
+        <div class="flex gap-sm">
+          <input id="aud-search" type="search" oninput="filterAudit()" placeholder="Search actor or resource..." class="px-md py-xs rounded-sm bg-surface-input border border-border text-on-surface font-body text-body-sm">
+          <select id="aud-type" onchange="filterAudit()" class="px-md py-xs rounded-sm bg-surface-card border border-border text-on-surface font-body text-body-sm">
+            <option value>All Actions</option><option value="Policy">Policy Change</option><option value="API Key">API Key</option><option value="AI">AI Approval</option><option value="Incident">Incident</option>
+          </select>
+        </div>
+      </div>
+
+      <section class="bg-surface-card border border-border rounded overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-sidebar border-b border-border">
+              <tr>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">Timestamp</th>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">Actor</th>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">Action</th>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">Resource</th>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">IP Address</th>
+                <th class="px-lg py-md font-body text-label-sm text-on-surface-muted uppercase">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border font-mono text-mono-sm">
+              <tr class="aud-row hover:bg-surface-elevated" data-cat="Policy">
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">2026-12-06 08:11:04</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">alex.rivera@flowguard.io</td>
+                <td class="px-lg py-md text-primary">policy.updated</td>
+                <td class="px-lg py-md text-on-surface">Payment API Burst Guard</td>
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">10.24.18.92</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Success</span></td>
+              </tr>
+              <tr class="aud-row hover:bg-surface-elevated" data-cat="AI">
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">2026-12-06 07:58:19</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">alex.rivera@flowguard.io</td>
+                <td class="px-lg py-md text-on-secondary-container">ai.recommendation.approved</td>
+                <td class="px-lg py-md text-on-surface">REC-904 (/api/v1/auth/login)</td>
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">10.24.18.92</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Success</span></td>
+              </tr>
+              <tr class="aud-row hover:bg-surface-elevated" data-cat="API Key">
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">2026-12-06 07:12:44</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">platform@acme-cloud.com</td>
+                <td class="px-lg py-md text-warning">apikey.revoked</td>
+                <td class="px-lg py-md text-on-surface">fg_live_21c9••••••••</td>
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">198.51.100.44</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Success</span></td>
+              </tr>
+              <tr class="aud-row hover:bg-surface-elevated" data-cat="Incident">
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">2026-12-06 06:18:02</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">sre@nexus-commerce.dev</td>
+                <td class="px-lg py-md text-success">incident.resolved</td>
+                <td class="px-lg py-md text-on-surface">INC-4814 (analytics-service)</td>
+                <td class="px-lg py-md text-on-surface-muted tabular-nums">10.24.19.11</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-xs bg-success-container text-on-success-container font-body text-label-sm">Success</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-lg py-md bg-surface-sidebar border-t border-border flex items-center justify-between text-on-surface-muted font-body text-body-sm">
+          <span>Showing 1–4 of 1,284 audit events</span>
+          <div class="flex gap-sm">
+            <button type="button" class="px-md py-xs rounded-sm border border-border bg-surface-card text-on-surface">Previous</button>
+            <button type="button" class="px-md py-xs rounded-sm border border-border bg-surface-card text-on-surface">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    function filterAudit() {
+      const q = document.getElementById('aud-search').value.toLowerCase();
+      const c = document.getElementById('aud-type').value;
+      document.querySelectorAll('.aud-row').forEach(r => {
+        const ok = (!c || r.dataset.cat === c) && (!q || r.textContent.toLowerCase().includes(q));
+        r.classList.toggle('hidden', !ok);
+      });
+    }
+  </script>
+
+
+</body></html>

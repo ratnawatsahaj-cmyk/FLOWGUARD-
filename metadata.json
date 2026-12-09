@@ -1,0 +1,6 @@
+{
+  "name": "FLOWGUARD",
+  "description": "Intelligent API Traffic Management — Distributed rate limiting, real-time API traffic observability, microservice health monitoring, and Gemini operational intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

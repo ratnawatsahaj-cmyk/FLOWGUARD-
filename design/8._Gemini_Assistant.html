@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini Assistant — FLOWGUARD</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="29252d43bd136c5c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0B1020',
+        'surface-sidebar': '#0D1424',
+        'surface-card': '#121B2D',
+        'surface-elevated': '#182338',
+        'surface-input': '#090E1B',
+        'on-surface': '#F1F5F9',
+        'on-surface-muted': '#94A3B8',
+        'on-surface-subtle': '#64748B',
+        'border': '#243149',
+        'border-strong': '#334155',
+        'primary': '#3B82F6',
+        'on-primary': '#001A42',
+        'primary-action': '#2563EB',
+        'on-primary-action': '#FFFFFF',
+        'primary-container': '#13294B',
+        'on-primary-container': '#93C5FD',
+        'secondary': '#8B5CF6',
+        'on-secondary': '#0A0F1F',
+        'secondary-container': '#261B47',
+        'on-secondary-container': '#C4B5FD',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#0D2B22',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#1E1200',
+        'warning-container': '#2E210A',
+        'on-warning-container': '#FCD34D',
+        'danger': '#EF4444',
+        'on-danger': '#1C1C1C',
+        'danger-container': '#32131B',
+        'on-danger-container': '#FCA5A5',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Red Hat Text"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+  <aside id="app-sidebar" class="hidden lg:flex sticky top-0 left-0 z-50 min-h-screen w-[240px] bg-surface-sidebar border-r border-border flex-col justify-between shrink-0">
+    <div class="flex flex-col">
+      <div class="h-[56px] px-lg border-b border-border flex items-center">
+        <a href="../overview/OverviewDashboard.html" class="flex items-center gap-sm">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 3L5 8.5V17.5C5 25.4 10.55 32.65 18 34.5C25.45 32.65 31 25.4 31 17.5V8.5L18 3Z" fill="#13294B" stroke="#3B82F6" stroke-width="1.75"></path>
+            <path d="M10 19.5C13 19.5 14 13.5 18 13.5C22 13.5 23 22.5 26 22.5" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <span class="font-headline text-headline-md text-on-surface tracking-tight">FLOWGUARD</span>
+        </a>
+      </div>
+      <nav aria-label="Primary Navigation" class="p-md flex flex-col gap-xs">
+        <a href="../overview/OverviewDashboard.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">dashboard</span><span class="font-body text-label-lg">Overview</span></a>
+        <a href="../api-traffic/ApiTraffic.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">monitoring</span><span class="font-body text-label-lg">API Traffic</span></a>
+        <a href="../rate-limiting/RateLimiting.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">shield</span><span class="font-body text-label-lg">Rate Limiting</span></a>
+        <a href="../microservices/Microservices.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">hub</span><span class="font-body text-label-lg">Microservices</span></a>
+        <a href="../ai-intelligence/AiIntelligence.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px] text-on-secondary-container">psychology</span><span class="font-body text-label-lg">AI Intelligence</span></a>
+        <a href="../gemini-assistant/GeminiAssistant.html" class="flex items-center gap-md px-md py-sm rounded-sm bg-secondary-container text-on-secondary-container border border-secondary/40"><span class="material-symbols-outlined text-[18px]">auto_awesome</span><span class="font-body text-label-lg">Gemini Assistant</span></a>
+        <a href="../incidents/IncidentManagement.html" class="flex items-center justify-between px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="flex items-center gap-md"><span class="material-symbols-outlined text-[18px]">crisis_alert</span><span class="font-body text-label-lg">Incidents</span></span><span class="px-xs py-0.5 rounded-xs bg-danger-container text-on-danger-container font-mono text-mono-sm">2</span></a>
+        <a href="../analytics/Analytics.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">bar_chart</span><span class="font-body text-label-lg">Analytics</span></a>
+        <a href="../users-plans/UsersAndPlans.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">group</span><span class="font-body text-label-lg">Users &amp; Plans</span></a>
+        <a href="../api-keys/ApiKeys.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">vpn_key</span><span class="font-body text-label-lg">API Keys</span></a>
+        <a href="../audit-logs/AuditLogs.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span class="font-body text-label-lg">Audit Logs</span></a>
+        <a href="../settings/Settings.html" class="flex items-center gap-md px-md py-sm rounded-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">settings</span><span class="font-body text-label-lg">Settings</span></a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="h-[56px] bg-surface-sidebar border-b border-border px-lg lg:px-2xl flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-sm">
+        <span class="material-symbols-outlined text-[18px] text-on-secondary-container">auto_awesome</span>
+        <span class="font-title text-title-sm text-on-surface">Gemini Operational Copilot</span>
+      </div>
+      <span class="px-sm py-xs rounded-xs bg-warning-container text-on-warning-container font-mono text-mono-sm">Simulated Demo Telemetry</span>
+    </header>
+
+    <main class="flex-1 p-lg lg:p-2xl max-w-[1440px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-lg">
+      <!-- Left History & Suggested Prompts -->
+      <aside class="lg:col-span-4 bg-surface-card border border-border rounded p-lg flex flex-col gap-lg">
+        <div>
+          <h2 class="font-title text-title-sm text-on-surface mb-sm">Suggested Investigations</h2>
+          <div class="flex flex-col gap-xs">
+            <button type="button" onclick="sendPrompt(&#39;Why is my Payment API experiencing high latency?&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Why is my Payment API experiencing high latency?</button>
+            <button type="button" onclick="sendPrompt(&#39;Identify the top suspicious API consumers.&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Identify the top suspicious API consumers.</button>
+            <button type="button" onclick="sendPrompt(&#39;Explain why User 102 was rate limited.&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Explain why User 102 was rate limited.</button>
+            <button type="button" onclick="sendPrompt(&#39;Analyse the latest traffic spike.&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Analyse the latest traffic spike.</button>
+            <button type="button" onclick="sendPrompt(&#39;Recommend an improved rate-limit configuration.&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Recommend an improved rate-limit configuration.</button>
+            <button type="button" onclick="sendPrompt(&#39;Summarize today\&#39;s incidents.&#39;)" class="text-left p-sm rounded-sm bg-surface-input border border-border hover:border-secondary font-body text-body-sm text-on-surface">Summarize today&#39;s incidents.</button>
+          </div>
+        </div>
+        <div class="border-t border-border pt-md">
+          <h3 class="font-body text-label-sm text-on-surface-muted uppercase mb-sm">Recent Sessions</h3>
+          <ul class="flex flex-col gap-xs font-body text-body-sm text-on-surface-muted">
+            <li class="px-sm py-xs rounded-xs bg-surface-elevated text-on-surface">INC-4821 Root Cause Analysis</li>
+            <li class="px-sm py-xs rounded-xs hover:bg-surface-elevated">user_102 Burst Investigation</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Chat Investigation Workspace -->
+      <section class="lg:col-span-8 bg-surface-card border border-border rounded flex flex-col min-h-[640px]">
+        <div id="chat-feed" class="flex-1 p-xl flex flex-col gap-lg overflow-y-auto">
+          <!-- User Message -->
+          <div class="self-end max-w-xl bg-primary-container border border-primary/30 rounded p-md">
+            <span class="font-body text-body-md text-on-primary-container">Why is my Payment API experiencing high latency?</span>
+          </div>
+
+          <!-- Gemini Structured Investigation Response -->
+          <article class="bg-surface-input border border-border rounded p-lg flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm border-b border-border pb-sm">
+              <span class="inline-flex items-center gap-xs font-title text-title-sm text-on-secondary-container">
+                <span class="material-symbols-outlined text-[18px]">auto_awesome</span>Gemini Operational Analysis
+              </span>
+              <div class="flex items-center gap-xs font-mono text-mono-sm">
+                <span class="px-xs py-0.5 rounded-xs bg-success-container text-on-success-container">✓ query_metrics</span>
+                <span class="px-xs py-0.5 rounded-xs bg-success-container text-on-success-container">✓ fetch_incidents</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm font-mono text-mono-sm">
+              <div class="p-sm rounded-xs bg-surface-card border border-border">
+                <span class="text-primary block mb-xs">[Actual Monitoring Data]</span>
+                <span class="text-on-surface-muted">POST /api/v1/payments P99: 284ms (+190% vs baseline). 429 rate: 6.8%.</span>
+              </div>
+              <div class="p-sm rounded-xs bg-surface-card border border-border">
+                <span class="text-warning block mb-xs">[Retrieved System Info]</span>
+                <span class="text-on-surface-muted">user_102 generated 412 req/min; upstream payment pool at 94% saturation.</span>
+              </div>
+            </div>
+
+            <p class="font-body text-body-sm text-on-surface">
+              <strong>AI-Generated Analysis:</strong> Latency on <code class="font-mono text-mono-sm text-primary">/api/v1/payments</code> spiked at 08:05 UTC due to unthrottled burst retries from <code class="font-mono text-mono-sm">user_102</code> exhausting connection pool slots before the 120 req/min Token Bucket ceiling tripped.
+            </p>
+
+            <div class="p-md rounded-sm bg-secondary-container/40 border border-secondary/40 flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <span class="font-body text-label-sm text-on-secondary-container uppercase block">AI Recommendation (Requires Approval)</span>
+                <span class="font-body text-body-sm text-on-surface">Lower burst capacity from 30 → 12 tokens on Payment API Burst Guard.</span>
+              </div>
+              <button type="button" onclick="showToast(&#39;Recommendation queued for SRE approval (Demo)&#39;)" class="px-md py-xs rounded-sm bg-primary-action text-on-primary-action font-body text-label-lg shrink-0">Approve Change</button>
+            </div>
+          </article>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="p-md border-t border-border flex items-center gap-sm bg-surface-sidebar">
+          <input id="chat-input" type="text" placeholder="Ask Gemini about latency, rate limits, users, or incidents..." class="flex-1 px-md py-sm rounded-sm bg-surface-input border border-border text-on-surface font-body text-body-md focus:border-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="submit" class="px-lg py-sm rounded-sm bg-primary-action text-on-primary-action font-body text-label-lg hover:bg-primary">Send</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="fg-toast" class="fixed bottom-2xl right-2xl z-50 hidden bg-surface-elevated border border-border-strong rounded px-lg py-md text-on-surface font-body text-body-sm shadow-xl"></div>
+  <script>
+    function sendPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      handleChatSubmit(new Event('submit'));
+    }
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const feed = document.getElementById('chat-feed');
+      const u = document.createElement('div');
+      u.className = 'self-end max-w-xl bg-primary-container border border-primary/30 rounded p-md font-body text-body-md text-on-primary-container';
+      u.textContent = val;
+      feed.appendChild(u);
+      inp.value = '';
+      setTimeout(() => {
+        const a = document.createElement('div');
+        a.className = 'bg-surface-input border border-border rounded p-lg font-body text-body-sm text-on-surface';
+        a.innerHTML = '<span class="font-title text-title-sm text-on-secondary-container block mb-xs">Gemini Analysis (Simulated Demo)</span>Retrieved telemetry for your query: <code class="font-mono text-primary">' + val.replace(/</g,'&lt;') + '</code>. Current gateway health is 99.92% with 2 active incidents (INC-4821, INC-4819).';
+        feed.appendChild(a);
+        feed.scrollTop = feed.scrollHeight;
+      }, 300);
+    }
+    function showToast(msg) {
+      const el = document.getElementById('fg-toast');
+      el.textContent = msg; el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+  </script>
+
+
+</body></html>
