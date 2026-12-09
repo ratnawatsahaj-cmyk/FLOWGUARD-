@@ -4,7 +4,7 @@ dist/
 coverage/
 backend/target/
 backend/data/
-data/
+/data/
 .DS_Store
 *.log
 *.zip
