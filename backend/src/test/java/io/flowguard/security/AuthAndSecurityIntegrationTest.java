@@ -148,5 +148,42 @@ class AuthAndSecurityIntegrationTest {
                         ))))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
+
+        // Security regression: self-registration cannot escalate to ENTERPRISE
+        String escalEmail = "escalate." + System.currentTimeMillis() + "@flowguard.io";
+        MvcResult escalRes = mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", escalEmail,
+                                "fullName", "Tier Escalator",
+                                "password", "StrongPass!2026",
+                                "planCode", "ENTERPRISE"
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.user.plan").value("Free"))
+                .andReturn();
+        String lowToken = objectMapper.readTree(escalRes.getResponse().getContentAsString()).get("accessToken").asText();
+
+        // Security regression: USER cannot mint an API key owned by another user (IDOR -> 403)
+        mockMvc.perform(post("/api/v1/api-keys")
+                        .header("Authorization", "Bearer " + lowToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "name", "Hijacked Admin Key",
+                                "userId", "user_admin"
+                        ))))
+                .andExpect(status().isForbidden());
+
+        // Security regression: USER cannot execute /api/v1/traffic/simulate (ADMIN only -> 403)
+        mockMvc.perform(post("/api/v1/traffic/simulate")
+                        .header("Authorization", "Bearer " + lowToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "endpoint", "/api/v1/orders",
+                                "count", 2,
+                                "userId", "user_admin",
+                                "burstSpike", false
+                        ))))
+                .andExpect(status().isForbidden());
     }
 }

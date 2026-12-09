@@ -1,6 +1,7 @@
 package io.flowguard.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public final class GeminiAuditSettingsDtos {
@@ -9,7 +10,7 @@ public final class GeminiAuditSettingsDtos {
     public record ChatHistoryTurn(String role, String text) {}
 
     public record GeminiChatRequest(
-            @NotBlank String message,
+            @NotBlank @Size(max = 2000) String message,
             List<ChatHistoryTurn> history,
             String environment,
             String timeRange

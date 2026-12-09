@@ -6,6 +6,7 @@ import io.flowguard.service.AnalyticsService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -31,6 +32,7 @@ public class TrafficController {
     }
 
     @PostMapping("/simulate")
+    @PreAuthorize("hasRole('ADMIN')")
     public SimulateTrafficResponse simulate(
             @Valid @RequestBody SimulateTrafficRequest request,
             HttpServletRequest httpReq) {

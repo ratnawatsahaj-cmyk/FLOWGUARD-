@@ -23,8 +23,8 @@ public class ApiKeyController {
     }
 
     @GetMapping
-    public List<ApiKeyDto> list() {
-        return apiKeyService.listAll();
+    public List<ApiKeyDto> list(Authentication auth) {
+        return apiKeyService.listForActor(auth.getName());
     }
 
     @PostMapping

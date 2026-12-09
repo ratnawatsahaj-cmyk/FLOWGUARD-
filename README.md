@@ -151,6 +151,7 @@ Configured via environment variables in `.env.example` / `application.yml` (`FLO
   ```bash
   RUN_DEMO.bat
   ```
+- **Security & QA**: See [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md), [`FINAL_QA_REPORT.md`](FINAL_QA_REPORT.md), and [`INTERVIEW_READY.md`](INTERVIEW_READY.md) (architecture, request lifecycle, 50 interview Q&As, 5-minute demo script, resume bullets).
 - **Known Limitations**:
   - Designed as a clean modular monolith (`io.flowguard`), not independently deployed microservices.
   - Render Free tier sleeps after 15m inactivity, expires Free Postgres after 30 days, and runs `async-local-fallback` for events unless external Kafka is configured.

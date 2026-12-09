@@ -82,7 +82,10 @@ public class AuthService {
             throw new BusinessValidationException("An account with this email already exists.");
         }
 
-        String planCode = (request.planCode() == null || request.planCode().isBlank()) ? "FREE" : request.planCode().trim().toUpperCase();
+        String requestedPlan = (request.planCode() == null || request.planCode().isBlank())
+                ? "FREE" : request.planCode().trim().toUpperCase();
+        // Public self-registration cannot self-assign ENTERPRISE tier (ADMIN upgrade required)
+        String planCode = "ENTERPRISE".equals(requestedPlan) ? "FREE" : requestedPlan;
         SubscriptionPlan plan = planRepository.findByCodeIgnoreCase(planCode)
                 .orElseThrow(() -> new BusinessValidationException("Unknown subscription plan: " + planCode));
 

@@ -3,6 +3,7 @@ package io.flowguard.service;
 import io.flowguard.domain.entity.ApiKey;
 import io.flowguard.domain.entity.AppUser;
 import io.flowguard.domain.entity.AuditLog;
+import io.flowguard.domain.entity.Role;
 import io.flowguard.dto.ApiKeyDtos.*;
 import io.flowguard.exception.ResourceNotFoundException;
 import io.flowguard.repository.ApiKeyRepository;
@@ -14,6 +15,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,16 @@ public class ApiKeyService {
         return apiKeyRepository.findAllByOrderByCreatedAtDesc().stream()
                 .map(this::toDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApiKeyDto> listForActor(String actorEmail) {
+        AppUser actor = userRepository.findByEmailIgnoreCase(actorEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found: " + actorEmail));
+        List<ApiKey> rows = actor.getRole() == Role.ADMIN
+                ? apiKeyRepository.findAllByOrderByCreatedAtDesc()
+                : apiKeyRepository.findByOwnerEmailIgnoreCaseOrderByCreatedAtDesc(actorEmail);
+        return rows.stream().map(this::toDto).toList();
     }
 
     @Transactional
@@ -117,12 +129,17 @@ public class ApiKeyService {
     }
 
     private AppUser resolveOwner(String userCode, String actorEmail) {
+        AppUser actor = userRepository.findByEmailIgnoreCase(actorEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found: " + actorEmail));
         if (userCode != null && !userCode.isBlank()) {
-            return userRepository.findByUserCode(userCode.trim())
+            String trimmed = userCode.trim();
+            if (actor.getRole() != Role.ADMIN && !trimmed.equals(actor.getUserCode())) {
+                throw new AccessDeniedException("Only administrators can issue API keys for another user.");
+            }
+            return userRepository.findByUserCode(trimmed)
                     .orElseThrow(() -> new ResourceNotFoundException("Owner user not found: " + userCode));
         }
-        return userRepository.findByEmailIgnoreCase(actorEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found: " + actorEmail));
+        return actor;
     }
 
     private String generateRawKey() {

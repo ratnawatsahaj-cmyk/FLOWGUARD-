@@ -9,5 +9,6 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, Long> {
     Optional<ApiKey> findByKeyHash(String keyHash);
     Optional<ApiKey> findByKeyCode(String keyCode);
     List<ApiKey> findAllByOrderByCreatedAtDesc();
+    List<ApiKey> findByOwnerEmailIgnoreCaseOrderByCreatedAtDesc(String email);
     long countByStatus(ApiKey.KeyStatus status);
 }

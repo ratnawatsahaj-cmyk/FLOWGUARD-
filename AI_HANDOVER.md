@@ -22,7 +22,9 @@ Core implemented capabilities:
 - **Backend**: Fully implemented (86 Java source files, 4 Lua scripts, 2 Flyway SQL migrations, 13 passing tests, packaged `backend/target/flowguard-backend-1.0.0.jar`).
 - **Frontend**: Fully implemented across all 15 screens (`src/pages/`), API client (`src/api/client.ts`), and global context (`src/context/FlowguardContext.tsx`). CSS root-cause fix (`--spacing-xs..3xl` -> `--spacing-sp-xs..sp-3xl`) applied, `tsc --noEmit` & `vite build` pass cleanly.
 - **Local Runtime (`local` profile)**: Verified live on `http://localhost:8080` (H2 PostgreSQL-mode DB + `DEGRADED_LOCAL` limiter + async local fallback) + `http://localhost:5173` (Vite dev proxy).
-- **Full Docker Infrastructure**: Authored (`docker-compose.yml`, Dockerfiles, `nginx.conf`, `observability/`), **not runtime-verified on this workstation** because Docker, PostgreSQL, Redis, and Kafka daemons are not installed locally.
+- **Full Docker Infrastructure**: Verified live on Windows 11 (`Docker Engine 29.10.1`, `Compose v5.8.1`) across all 5 CORE containers (`postgres`, `redis`, `kafka`, `backend`, `frontend`) using `~889.7 MiB` total RAM.
+- **Live Cloud Deployment (`production` profile)**: Deployed at `https://flowguard-jout.onrender.com/` (GitHub `main`) backed by Render PostgreSQL 16 + Render Key Value Redis (`redis-distributed`), live Gemini 3.5 Flash Lite (`geminiConfigured=true`), and `FLOWGUARD_KAFKA_ENABLED=false` (`async-local-fallback`).
+- **Latest Local Security Fixes (Pending User GitHub Push Approval)**: Fixed `SEC-01` API key IDOR (`ApiKeyService.resolveOwner`/`listForActor`), `SEC-02` registration `ENTERPRISE` clamp (`AuthService`), `SEC-03` `@PreAuthorize("hasRole('ADMIN')")` on `/traffic/simulate`, and `SEC-04` Gemini prompt `@Size(max=2000)`. See `SECURITY_AUDIT.md` and `FINAL_QA_REPORT.md`.
 
 ---
 
@@ -234,7 +236,5 @@ Implemented in `backend/src/main/resources/lua/*.lua`, `RedisRateLimiterEngine.j
 ---
 
 ## 26. Recommended Next Development Steps (Priority Order)
-1. Boot `START_DOCKER.bat` on a Docker host and verify live Redis Lua `EVALSHA` via `redis-cli MONITOR`, PostgreSQL persistence, Kafka topic messages, and Grafana dashboard panels.
-2. Set `GEMINI_API_KEY` in `.env` and test multi-turn live Gemini function calling against real bursts.
-3. Add Testcontainers tests (`PostgreSQLContainer`, `GenericContainer` Redis, `KafkaContainer`) in `backend/src/test` for CI runners with Docker.
-4. Add Spring WebSocket / SSE push to replace 8-second frontend polling in `FlowguardContext.tsx`.
+- `FLOWGUARD_FINAL_INTERVIEW_READY.zip`: Complete placement/interview handover (`INTERVIEW_READY.md`, `SECURITY_AUDIT.md`, `FINAL_QA_REPORT.md`, `DEPLOY_RENDER.md`, `render.yaml`, `Dockerfile.render`).
+- Local security hardening (`SEC-01..04`) verified locally via `RUN_TESTS.bat`; awaiting user approval before `git push` to trigger Render redeploy.
