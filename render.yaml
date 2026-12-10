@@ -44,7 +44,7 @@ services:
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: CORS_ALLOWED_ORIGINS
-        value: https://*.onrender.com
+        value: https://flowguard-sandy.vercel.app,https://*.vercel.app,https://*.onrender.com
 
   - type: keyvalue
     name: flowguard-redis

@@ -37,6 +37,8 @@ management:
         include: health,info,metrics,prometheus
 
 flowguard:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://flowguard-sandy.vercel.app,https://*.vercel.app,https://*.onrender.com,http://localhost:5173}
   demo:
     enabled: ${FLOWGUARD_DEMO_ENABLED:false}
   kafka:

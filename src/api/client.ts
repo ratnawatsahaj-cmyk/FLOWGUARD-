@@ -80,7 +80,9 @@ async function tryRefreshToken(): Promise<string | null> {
         setStoredAuth(null);
         return null;
       }
-      const data = await res.json();
+      const txt = await res.text();
+      if (!txt) return null;
+      const data = JSON.parse(txt);
       setStoredAuth({
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
@@ -122,7 +124,21 @@ async function request<T>(path: string, init: RequestInit = {}, retryOnAuth = tr
   }
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  let data: Record<string, any> | null = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      const snippet = text.replace(/\s+/g, ' ').trim().slice(0, 140);
+      const hint = !API_BASE && res.status === 404
+        ? ' Configure VITE_API_BASE_URL to point to your deployed Render backend URL.'
+        : '';
+      throw new ApiError(
+        `Server returned non-JSON response (${res.status}): ${snippet || res.statusText}.${hint}`,
+        res.status
+      );
+    }
+  }
 
   if (!res.ok) {
     const msg = data?.message || data?.error || `Request failed (${res.status})`;
@@ -233,7 +249,7 @@ export const analyticsApi = {
       `/api/v1/analytics/reports?environment=${encodeURIComponent(environment)}&range=${encodeURIComponent(range)}`
     ),
   exportCsvUrl: (environment: string, range: string) =>
-    `/api/v1/analytics/reports/export?environment=${encodeURIComponent(environment)}&range=${encodeURIComponent(range)}`,
+    apiUrl(`/api/v1/analytics/reports/export?environment=${encodeURIComponent(environment)}&range=${encodeURIComponent(range)}`),
 };
 
 export const servicesApi = {

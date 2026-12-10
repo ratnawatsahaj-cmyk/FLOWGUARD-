@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!api/|gateway/|actuator/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
